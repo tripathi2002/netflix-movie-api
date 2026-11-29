@@ -11,7 +11,12 @@ const devErrors = (res, error)=>{
 }
 
 const castErrorHandler = (err)=> {
-    const msg = `Invalid value for ${err.path}: ${err.value._id}!`
+    // err.value is an object when the query was built with { _id: id },
+    // but a plain string when the id was passed directly (findById(id)).
+    const value = err.value && typeof err.value === 'object' && '_id' in err.value
+        ? err.value._id
+        : err.value;
+    const msg = `Invalid value for ${err.path}: ${value}!`
     return new CustomError(msg, 400);
 }
 
@@ -58,7 +63,9 @@ module.exports = (error, req, res, next) => {
     // console.log("environment:: ", process.env.NODE_ENV);
     if(process.env.NODE_ENV === 'development'){
         devErrors(res, error);
-    } else if(process.env.NODE_ENV === 'production') {
+    } else {
+        // Any environment other than development (production, test, or unset)
+        // gets the safe production response, so a request never hangs.
         // let err = {...error}; // destructuring the object
         // console.log("error: ",error);
         if(error.name === 'CastError'){
