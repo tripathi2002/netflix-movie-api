@@ -169,7 +169,7 @@ exports.createMovie = asyncErrorHandler(async (req, res) => {
   // const movie = await Movie.insertMany(req.body);
   const movie = await Movie.create(req.body);
 
-  res.status(200).json({
+  res.status(201).json({
     status: "success",
     movie,
   });
